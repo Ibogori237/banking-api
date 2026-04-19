@@ -9,19 +9,9 @@ app.use(cors());
 app.use(express.json());
 
 // ─── Swagger UI ────────────────────────────────────────────────
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  customCss: `
-    .swagger-ui .topbar { background-color: #1a3c5e; }
-    .swagger-ui .topbar-wrapper img { display: none; }
-    .swagger-ui .topbar-wrapper::after {
-      content: '🏦 Banking Transaction API';
-      color: white;
-      font-size: 1.2rem;
-      font-weight: bold;
-    }
-  `,
-  customSiteTitle: 'Banking API — Documentation',
-}));
+// Sert les assets statiques de swagger-ui-express
+app.use('/api-docs', swaggerUi.serve);
+app.get('/api-docs', swaggerUi.setup(swaggerSpec));
 
 // ─── In-memory store ───────────────────────────────────────────
 const accounts = [];
@@ -36,20 +26,24 @@ function sanitizeAccount(account) {
 // ─── Routes ────────────────────────────────────────────────────
 
 app.get('/', (req, res) => {
-  res.json({ status: 'ok', message: 'Système de Transaction Bancaire API v1.0', documentation: '/api-docs' });
+  res.json({
+    status: 'ok',
+    message: 'Système de Transaction Bancaire API v1.0',
+    documentation: '/api-docs',
+  });
 });
 
 app.post('/api/accounts', (req, res) => {
   const { owner, type, initialDeposit } = req.body;
   if (!owner || typeof owner !== 'string' || owner.trim() === '')
-    return res.status(400).json({ error: 'Le champ "owner" (nom du propriétaire) est requis.' });
+    return res.status(400).json({ error: 'Le champ "owner" est requis.' });
   const validTypes = ['courant', 'epargne'];
   const accountType = type || 'courant';
   if (!validTypes.includes(accountType))
-    return res.status(400).json({ error: `Type de compte invalide. Valeurs acceptées : ${validTypes.join(', ')}` });
+    return res.status(400).json({ error: `Type invalide. Valeurs : ${validTypes.join(', ')}` });
   const deposit = initialDeposit ? parseFloat(initialDeposit) : 0;
   if (isNaN(deposit) || deposit < 0)
-    return res.status(400).json({ error: 'Le dépôt initial doit être un nombre positif.' });
+    return res.status(400).json({ error: 'Le dépôt initial doit être positif.' });
   const account = {
     id: uuidv4(), accountNumber: generateAccountNumber(),
     owner: owner.trim(), type: accountType, balance: deposit, currency: 'XAF',
@@ -80,7 +74,7 @@ app.post('/api/accounts/:id/deposit', (req, res) => {
   const { amount, description } = req.body;
   const value = parseFloat(amount);
   if (isNaN(value) || value <= 0)
-    return res.status(400).json({ error: 'Le montant doit être un nombre strictement positif.' });
+    return res.status(400).json({ error: 'Le montant doit être strictement positif.' });
   account.balance += value;
   const transaction = { id: uuidv4(), type: 'depot', amount: value, balanceAfter: account.balance, description: description || 'Dépôt', date: new Date().toISOString() };
   account.transactions.push(transaction);
@@ -93,7 +87,7 @@ app.post('/api/accounts/:id/withdraw', (req, res) => {
   const { amount, description } = req.body;
   const value = parseFloat(amount);
   if (isNaN(value) || value <= 0)
-    return res.status(400).json({ error: 'Le montant doit être un nombre strictement positif.' });
+    return res.status(400).json({ error: 'Le montant doit être strictement positif.' });
   if (value > account.balance)
     return res.status(400).json({ error: 'Solde insuffisant.', currentBalance: account.balance, requested: value, currency: account.currency });
   account.balance -= value;
