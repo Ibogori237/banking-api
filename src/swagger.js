@@ -6,7 +6,7 @@ const swaggerSpec = {
     description: 'API REST pour la gestion de comptes bancaires — dépôts, retraits, historique des transactions.',
   },
   servers: [
-    { url: 'https://banking-api-915o.onrender.com', description: 'Production (Render)' },
+    { url: 'https://banking-api-5bui.onrender.com', description: 'Production (Render)' },
     { url: 'http://localhost:3000', description: 'Local' },
   ],
   tags: [
