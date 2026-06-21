@@ -1,0 +1,5 @@
+node_modules/
+.env
+*.log
+ICT318.txt
+coverage/

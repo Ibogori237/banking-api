@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BankXAF — Plateforme Bancaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Tokens ─────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+:root{
+  --bg:         #05070A;
+  --s1:         #0C1017;
+  --s2:         #131920;
+  --s3:         #1A2230;
+  --border:     rgba(255,255,255,0.06);
+  --border2:    rgba(255,255,255,0.11);
+  --text:       #E2E8F0;
+  --muted:      #64748B;
+  --dim:        #94A3B8;
+  --cyan:       #00D4FF;
+  --cyan-dim:   rgba(0,212,255,0.08);
+  --cyan-glow:  rgba(0,212,255,0.25);
+  --green:      #00E5A0;
+  --green-dim:  rgba(0,229,160,0.08);
+  --red:        #FF4757;
+  --red-dim:    rgba(255,71,87,0.08);
+  --amber:      #FFB547;
+  --amber-dim:  rgba(255,181,71,0.08);
+  --r:          6px;
+  --r-lg:       10px;
+  --sidebar-w:  60px;
+  --panel-w:    220px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.5;overflow:hidden}
+
+/* ── Layout ─────────────────────────────────────────────────── */
+.shell{display:grid;grid-template-columns:var(--sidebar-w) var(--panel-w) 1fr;grid-template-rows:48px 1fr;height:100vh}
+
+/* ── Topbar ─────────────────────────────────────────────────── */
+.topbar{grid-column:1/-1;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px 0 0;gap:0;z-index:20}
+.topbar-logo{width:calc(var(--sidebar-w) + var(--panel-w));display:flex;align-items:center;gap:10px;padding:0 16px;border-right:1px solid var(--border);height:100%}
+.logo-mark{width:28px;height:28px;background:linear-gradient(135deg,var(--cyan),#0080FF);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#05070A;letter-spacing:-1px;flex-shrink:0}
+.logo-text{font-size:14px;font-weight:700;letter-spacing:-.5px;color:var(--text)}
+.logo-text span{color:var(--cyan)}
+.topbar-center{flex:1;display:flex;align-items:center;padding:0 20px;gap:12px}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.breadcrumb-sep{color:var(--border2)}
+.breadcrumb-cur{color:var(--dim)}
+.topbar-right{display:flex;align-items:center;gap:12px;margin-left:auto}
+.status-pill{display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--muted)}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s infinite}
+.pulse.off{background:var(--red);animation:none}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--green)}50%{opacity:.8;box-shadow:0 0 0 4px rgba(0,229,160,0)}}
+.time-badge{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+
+/* ── Icon Sidebar ────────────────────────────────────────────── */
+.icon-sidebar{background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;z-index:10}
+.ic-btn{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;background:none;color:var(--muted);transition:.15s;position:relative}
+.ic-btn:hover{background:var(--s2);color:var(--dim)}
+.ic-btn.active{background:var(--cyan-dim);color:var(--cyan)}
+.ic-btn.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:2px;height:20px;background:var(--cyan);border-radius:0 2px 2px 0}
+.ic-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic-sep{width:24px;height:1px;background:var(--border);margin:4px 0}
+
+/* ── Nav Panel ───────────────────────────────────────────────── */
+.nav-panel{background:var(--s1);border-right:1px solid var(--border);padding:16px 0;overflow-y:auto}
+.nav-section-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:10px 16px 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 16px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:500;border:none;background:none;width:100%;text-align:left;transition:.12s;border-left:2px solid transparent;margin-bottom:1px}
+.nav-item:hover{color:var(--dim);background:var(--s2)}
+.nav-item.active{color:var(--cyan);background:var(--cyan-dim);border-left-color:var(--cyan)}
+.nav-item svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.nav-count{margin-left:auto;font-size:10px;background:var(--s3);border-radius:10px;padding:1px 6px;color:var(--muted)}
+
+/* ── Main ────────────────────────────────────────────────────── */
+.main{overflow-y:auto;background:var(--bg)}
+.page{display:none;padding:24px 28px;min-height:100%}
+.page.active{display:block}
+
+/* ── Page header ─────────────────────────────────────────────── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+.ph-left{}
+.ph-eyebrow{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:4px}
+.ph-title{font-size:20px;font-weight:700;letter-spacing:-.5px;color:var(--text)}
+.ph-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── KPI Cards ───────────────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.kpi{background:var(--s1);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;position:relative;overflow:hidden;transition:.2s}
+.kpi:hover{border-color:var(--border2)}
+.kpi::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;filter:blur(20px);opacity:.15;pointer-events:none}
+.kpi.blue::after{background:var(--cyan)}
+.kpi.green::after{background:var(--green)}
+.kpi.amber::after{background:var(--amber)}
+.kpi.red::after{background:var(--red)}
+.kpi-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px}
+.kpi-value{font-size:26px;font-weight:700;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1}
+.kpi-value.blue{color:var(--cyan)}
+.kpi-value.green{color:var(--green)}
+.kpi-value.amber{color:var(--amber)}
+.kpi-value.red{color:var(--red)}
+.kpi-delta{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* ── Cards ───────────────────────────────────────────────────── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:12px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.card-head-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.card-head-actions{display:flex;gap:6px;align-items:center}
+.card-body{padding:16px}
+
+/* ── Forms ───────────────────────────────────────────────────── */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fg label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.fg input,.fg select{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-size:13px;font-family:inherit;padding:8px 11px;outline:none;transition:.15s;width:100%}
+.fg input::placeholder{color:var(--muted)}
+.fg input:focus,.fg select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan-dim)}
+.fg select option{background:var(--s2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn{border:none;border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;padding:8px 16px;display:inline-flex;align-items:center;gap:7px;transition:.15s;letter-spacing:.2px}
+.btn-cyan{background:var(--cyan);color:#05070A}.btn-cyan:hover{background:#00BBDF;box-shadow:0 0 16px var(--cyan-glow)}
+.btn-green{background:var(--green);color:#05070A}.btn-green:hover{background:#00CCA0;box-shadow:0 0 16px rgba(0,229,160,.3)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#E03545}
+.btn-ghost{background:var(--s2);color:var(--dim);border:1px solid var(--border2)}.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ── Tables ──────────────────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:1px solid var(--border)}
+th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:8px 14px;text-align:left;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle;color:var(--dim)}
+tbody tr:last-child td{border:none}
+tbody tr{transition:.1s}
+tbody tr:hover td{background:var(--s2);color:var(--text)}
+.td-main{color:var(--text)!important;font-weight:500}
+.td-num{font-variant-numeric:tabular-nums;font-family:'Inter',monospace}
+.empty-td{text-align:center;color:var(--muted)!important;padding:40px!important;font-style:italic;font-size:12px!important}
+
+/* ── Badges ──────────────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border-radius:4px;padding:3px 8px}
+.b-cyan{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(0,212,255,.15)}
+.b-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,229,160,.15)}
+.b-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,71,87,.15)}
+.b-amber{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(255,181,71,.15)}
+
+/* ── Avatar ──────────────────────────────────────────────────── */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;color:#05070A;font-size:11px;letter-spacing:-.5px}
+
+/* ── Account Pills ───────────────────────────────────────────── */
+.pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:0}
+.pill{display:flex;align-items:center;gap:11px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 14px;cursor:pointer;transition:.15s}
+.pill:hover{border-color:var(--border2);background:var(--s3)}
+.pill.sel{border-color:var(--cyan);background:var(--cyan-dim);box-shadow:0 0 0 1px var(--cyan-dim)}
+.pill-name{font-size:13px;font-weight:600;color:var(--text)}
+.pill-num{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px}
+.pill-bal{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+
+/* ── Op form card ────────────────────────────────────────────── */
+.op-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r-lg);margin-top:12px;overflow:hidden;display:none}
+.op-card.show{display:block}
+.op-account-banner{display:flex;align-items:center;gap:14px;padding:16px;background:var(--s2);border-bottom:1px solid var(--border)}
+.op-account-info{}
+.op-account-name{font-size:14px;font-weight:700;color:var(--text)}
+.op-account-num{font-size:11px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+.op-account-bal{font-size:13px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* ── Response box ────────────────────────────────────────────── */
+.resp{background:var(--bg);border:1px solid var(--border);border-left:2px solid var(--green);border-radius:var(--r);padding:12px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:11px;color:#7EE787;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow-y:auto;margin-top:12px;display:none;line-height:1.6}
+.resp.show{display:block}
+.resp.err{border-left-color:var(--red);color:var(--red)}
+
+/* ── Toast ───────────────────────────────────────────────────── */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:var(--s2);border:1px solid var(--border2);border-radius:var(--r-lg);padding:11px 16px;font-size:12px;display:flex;align-items:center;gap:10px;pointer-events:all;animation:toast-in .2s cubic-bezier(.34,1.56,.64,1);min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.ok{border-left:2px solid var(--green)}
+.toast.er{border-left:2px solid var(--red)}
+.toast-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.toast.ok .toast-icon{background:var(--green-dim);color:var(--green)}
+.toast.er .toast-icon{background:var(--red-dim);color:var(--red)}
+@keyframes toast-in{from{opacity:0;transform:translateX(20px) scale(.95)}to{opacity:1;transform:none}}
+
+/* ── Ticker (signature) ──────────────────────────────────────── */
+.ticker{font-variant-numeric:tabular-nums}
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* ── Filter bar ──────────────────────────────────────────────── */
+.filter-bar{display:flex;gap:8px;align-items:center}
+.filter-input{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-size:12px;font-family:inherit;padding:6px 10px;outline:none;transition:.15s;width:150px}
+.filter-input:focus{border-color:var(--cyan)}
+.filter-input::placeholder{color:var(--muted)}
+.filter-select{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-size:12px;font-family:inherit;padding:6px 10px;outline:none;transition:.15s}
+.filter-select:focus{border-color:var(--cyan)}
+.filter-select option{background:var(--s2)}
+
+/* ── Tx row ──────────────────────────────────────────────────── */
+.tx-type-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tx-type-icon.depot{background:var(--green-dim)}
+.tx-type-icon.retrait{background:var(--red-dim)}
+.tx-type-icon svg{width:12px;height:12px;stroke-width:2.5}
+.tx-type-icon.depot svg{stroke:var(--green)}
+.tx-type-icon.retrait svg{stroke:var(--red)}
+
+/* ── Empty state ─────────────────────────────────────────────── */
+.empty-state{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty-state-icon{font-size:28px;margin-bottom:10px;opacity:.4}
+.empty-state-msg{font-size:13px}
+
+/* ── Divider ─────────────────────────────────────────────────── */
+hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media(max-width:900px){
+  .shell{grid-template-columns:var(--sidebar-w) 1fr}
+  .nav-panel{display:none}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── Topbar ──────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-mark">BX</div>
+    <div class="logo-text">Bank<span>XAF</span></div>
+  </div>
+  <div class="topbar-center">
+    <div class="breadcrumb">
+      <span>Plateforme</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-cur" id="bc-cur">Tableau de bord</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="time-badge" id="clock">--:--:--</div>
+    <div class="status-pill">
+      <div class="pulse" id="sdot"></div>
+      <span id="stxt">Connexion…</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── Icon Sidebar ────────────────────────────────────────── -->
+<nav class="icon-sidebar">
+  <button class="ic-btn active" data-page="dashboard" title="Tableau de bord" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+  </button>
+  <button class="ic-btn" data-page="accounts" title="Comptes" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>
+  </button>
+  <div class="ic-sep"></div>
+  <button class="ic-btn" data-page="deposit" title="Dépôt" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 14l4 4 4-4"/></svg>
+  </button>
+  <button class="ic-btn" data-page="withdraw" title="Retrait" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8 10l4-4 4 4"/></svg>
+  </button>
+  <button class="ic-btn" data-page="history" title="Transactions" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 0 2-2h2a2 2 0 0 0 2 2"/></svg>
+  </button>
+</nav>
+
+<!-- ── Nav Panel ───────────────────────────────────────────── -->
+<aside class="nav-panel">
+  <div class="nav-section-label">Vue générale</div>
+  <button class="nav-item active" data-page="dashboard" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Tableau de bord
+  </button>
+  <button class="nav-item" data-page="accounts" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>
+    Comptes
+    <span class="nav-count" id="nc-accounts">0</span>
+  </button>
+  <div class="nav-section-label">Opérations</div>
+  <button class="nav-item" data-page="deposit" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    Effectuer un dépôt
+  </button>
+  <button class="nav-item" data-page="withdraw" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    Effectuer un retrait
+  </button>
+  <button class="nav-item" data-page="history" onclick="go(this)">
+    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 12h6M9 16h4"/></svg>
+    Historique
+  </button>
+</aside>
+
+<!-- ── Main ─────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Dashboard -->
+  <div class="page active" id="p-dashboard">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="ph-eyebrow">Vue d'ensemble</div>
+        <div class="ph-title">Tableau de bord</div>
+        <div class="ph-sub">Activité en temps réel — Système BankXAF v1.0</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="loadDash()">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        Actualiser
+      </button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi blue">
+        <div class="kpi-label">Comptes totaux</div>
+        <div class="kpi-value blue ticker" id="s-total">—</div>
+        <div class="kpi-delta">Tous types confondus</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Comptes courants</div>
+        <div class="kpi-value ticker" id="s-courant">—</div>
+        <div class="kpi-delta">Transactions quotidiennes</div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-label">Comptes épargne</div>
+        <div class="kpi-value amber ticker" id="s-epargne">—</div>
+        <div class="kpi-delta">Épargne long terme</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Solde consolidé</div>
+        <div class="kpi-value green ticker" id="s-balance" style="font-size:18px">—</div>
+        <div class="kpi-delta">Total toutes devises XAF</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-head-label">Comptes récents</span>
+        <div class="card-head-actions">
+          <button class="btn btn-cyan btn-sm" onclick="navigate('accounts')">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Nouveau compte
+          </button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Titulaire</th><th>N° compte</th><th>Type</th><th>Solde</th><th>Tx</th><th>Ouverture</th></tr></thead>
+          <tbody id="dash-body"><tr><td class="empty-td" colspan="6">Chargement…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comptes -->
+  <div class="page" id="p-accounts">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="ph-eyebrow">Gestion</div>
+        <div class="ph-title">Comptes bancaires</div>
+        <div class="ph-sub">Créer et consulter les comptes</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-head-label">Ouvrir un compte</span></div>
+      <div class="card-body">
+        <div class="grid3">
+          <div class="fg"><label>Titulaire *</label><input id="c-owner" placeholder="Marie Ngo…"/></div>
+          <div class="fg"><label>Type de compte</label>
+            <select id="c-type"><option value="courant">Courant</option><option value="epargne">Épargne</option></select>
+          </div>
+          <div class="fg"><label>Dépôt initial (XAF)</label><input id="c-dep" type="number" min="0" placeholder="50 000"/></div>
+        </div>
+        <button class="btn btn-cyan" onclick="createAccount()">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Ouvrir le compte
+        </button>
+        <div class="resp" id="r-create"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-head-label">Tous les comptes</span>
+        <div class="filter-bar">
+          <input class="filter-input" id="f-owner" placeholder="Rechercher…" oninput="loadAccounts()"/>
+          <select class="filter-select" id="f-type" onchange="loadAccounts()">
+            <option value="">Tous types</option>
+            <option value="courant">Courant</option>
+            <option value="epargne">Épargne</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="loadAccounts()">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Titulaire</th><th>N° compte</th><th>Type</th><th>Solde</th><th>Transactions</th><th>Ouverture</th></tr></thead>
+          <tbody id="acc-body"><tr><td class="empty-td" colspan="6">Chargement…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dépôt -->
+  <div class="page" id="p-deposit">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="ph-eyebrow">Opération</div>
+        <div class="ph-title">Effectuer un dépôt</div>
+        <div class="ph-sub">Créditer un compte en XAF</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-head-label">Choisir un compte</span></div>
+      <div class="card-body">
+        <div class="pills" id="dep-pills"><p style="color:var(--muted);font-size:12px">Chargement…</p></div>
+      </div>
+    </div>
+    <div class="op-card" id="dep-form">
+      <div class="op-account-banner" id="dep-banner"></div>
+      <div class="card-body">
+        <div class="grid2">
+          <div class="fg"><label>Montant à déposer (XAF) *</label><input id="d-amt" type="number" min="1" placeholder="25 000"/></div>
+          <div class="fg"><label>Motif / Description</label><input id="d-dsc" placeholder="Virement salaire…"/></div>
+        </div>
+        <button class="btn btn-green" onclick="doDeposit()">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          Valider le dépôt
+        </button>
+        <div class="resp" id="r-dep"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Retrait -->
+  <div class="page" id="p-withdraw">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="ph-eyebrow">Opération</div>
+        <div class="ph-title">Effectuer un retrait</div>
+        <div class="ph-sub">Débiter un compte en XAF</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-head-label">Choisir un compte</span></div>
+      <div class="card-body">
+        <div class="pills" id="wdr-pills"><p style="color:var(--muted);font-size:12px">Chargement…</p></div>
+      </div>
+    </div>
+    <div class="op-card" id="wdr-form">
+      <div class="op-account-banner" id="wdr-banner"></div>
+      <div class="card-body">
+        <div class="grid2">
+          <div class="fg"><label>Montant à retirer (XAF) *</label><input id="w-amt" type="number" min="1" placeholder="10 000"/></div>
+          <div class="fg"><label>Motif / Description</label><input id="w-dsc" placeholder="Facture électricité…"/></div>
+        </div>
+        <button class="btn btn-red" onclick="doWithdraw()">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          Valider le retrait
+        </button>
+        <div class="resp" id="r-wdr"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historique -->
+  <div class="page" id="p-history">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="ph-eyebrow">Consultation</div>
+        <div class="ph-title">Historique des transactions</div>
+        <div class="ph-sub">Journal complet des opérations</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-head-label">Choisir un compte</span></div>
+      <div class="card-body">
+        <div class="pills" id="tx-pills"><p style="color:var(--muted);font-size:12px">Chargement…</p></div>
+      </div>
+    </div>
+    <div class="op-card" id="tx-list">
+      <div class="card-head">
+        <span class="card-head-label" id="tx-title">Transactions</span>
+        <div class="filter-bar">
+          <select class="filter-select" id="tx-filter" onchange="loadTx()">
+            <option value="">Toutes les opérations</option>
+            <option value="depot">Dépôts uniquement</option>
+            <option value="retrait">Retraits uniquement</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Opération</th><th>Montant</th><th>Solde après</th><th>Motif</th><th>Date & heure</th></tr></thead>
+          <tbody id="tx-body"><tr><td class="empty-td" colspan="5">—</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+<div id="toasts"></div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────
+const API = '';  // même origine
+let selDep = null, selWdr = null, selTx = null;
+
+// ── Helpers ───────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt  = n => Number(n).toLocaleString('fr-FR') + ' XAF';
+const fmtD = d => new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function initials(n){return(n||'?').split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'?'}
+function avColor(n){
+  const p=['#00D4FF','#00E5A0','#FFB547','#8B7CF8','#FF6B9D','#00C4A0'];
+  let h=0;for(const c of(n||''))h=(h*31+c.charCodeAt(0))&0xffffffff;
+  return p[Math.abs(h)%p.length];
+}
+
+async function api(method,path,body){
+  try{
+    const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+    const d=await r.json();
+    return{ok:r.ok,status:r.status,data:d};
+  }catch(e){return{ok:false,status:0,data:{error:'Réseau indisponible'}}}
+}
+
+// ── Clock ─────────────────────────────────────────────────────
+function tickClock(){
+  $('clock').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+tickClock();setInterval(tickClock,1000);
+
+// ── Ticker animation (signature) ──────────────────────────────
+function animateTicker(el,target,isAmount=false,duration=800){
+  if(typeof target!=='number'){el.textContent=target;return}
+  const start=performance.now();
+  const from=0;
+  function step(now){
+    const p=Math.min((now-start)/duration,1);
+    const ease=1-Math.pow(1-p,3);
+    const val=from+Math.round((target-from)*ease);
+    el.textContent=isAmount?fmt(val):val.toString();
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=isAmount?fmt(target):target.toString();
+  }
+  requestAnimationFrame(step);
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function toast(msg,type='ok'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<div class="toast-icon">${type==='ok'?'✓':'✗'}</div><span>${msg}</span>`;
+  $('toasts').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(20px)';el.style.transition='.2s';setTimeout(()=>el.remove(),200)},3200);
+}
+
+function showResp(id,data,ok){
+  const el=$(id);
+  el.className='resp show'+(ok?'':' err');
+  el.textContent=JSON.stringify(data,null,2);
+}
+
+// ── Status ────────────────────────────────────────────────────
+async function checkStatus(){
+  const{ok}=await api('GET','/api/accounts');
+  $('sdot').className='pulse'+(ok?'':' off');
+  $('stxt').textContent=ok?'Système opérationnel':'Hors ligne';
+}
+
+// ── Navigation ────────────────────────────────────────────────
+const LABELS={'dashboard':'Tableau de bord','accounts':'Comptes','deposit':'Dépôt','withdraw':'Retrait','history':'Historique'};
+
+function go(btn){
+  document.querySelectorAll('.nav-item,.ic-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('[data-page="'+btn.dataset.page+'"]').forEach(b=>b.classList.add('active'));
+  navigate(btn.dataset.page);
+}
+
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('p-'+page).classList.add('active');
+  $('bc-cur').textContent=LABELS[page]||page;
+  if(page==='dashboard') loadDash();
+  if(page==='accounts')  loadAccounts();
+  if(page==='deposit')   loadPills('dep-pills',selDep,pickDep);
+  if(page==='withdraw')  loadPills('wdr-pills',selWdr,pickWdr);
+  if(page==='history')   loadPills('tx-pills',selTx,pickTx);
+}
+
+// ── Dashboard ─────────────────────────────────────────────────
+async function loadDash(){
+  const{ok,data}=await api('GET','/api/accounts');
+  if(!ok)return;
+  const a=data.accounts;
+  $('nc-accounts').textContent=a.length;
+  animateTicker($('s-total'),a.length);
+  animateTicker($('s-courant'),a.filter(x=>x.type==='courant').length);
+  animateTicker($('s-epargne'),a.filter(x=>x.type==='epargne').length);
+  animateTicker($('s-balance'),a.reduce((s,x)=>s+x.balance,0),true);
+  const b=$('dash-body');
+  if(!a.length){b.innerHTML='<tr><td class="empty-td" colspan="6"><div class="empty-state"><div class="empty-state-icon">🏦</div><div class="empty-state-msg">Aucun compte — créez le premier.</div></div></td></tr>';return}
+  b.innerHTML=a.slice(0,10).map(x=>`<tr>
+    <td class="td-main"><div style="display:flex;align-items:center;gap:10px">
+      <div class="av" style="width:30px;height:30px;background:${avColor(x.owner)};font-size:10px">${initials(x.owner)}</div>
+      ${x.owner}</div></td>
+    <td class="td-num" style="font-family:monospace;font-size:11px;color:var(--muted)">${x.accountNumber}</td>
+    <td><span class="badge ${x.type==='courant'?'b-cyan':'b-amber'}">${x.type}</span></td>
+    <td class="td-main td-num" style="color:var(--green)">${fmt(x.balance)}</td>
+    <td>${x.transactionCount}</td>
+    <td class="td-num" style="font-size:11px">${new Date(x.createdAt).toLocaleDateString('fr-FR')}</td>
+  </tr>`).join('');
+}
+
+// ── Accounts ──────────────────────────────────────────────────
+async function loadAccounts(){
+  const owner=$('f-owner')?.value||'',type=$('f-type')?.value||'';
+  let q=[];if(owner)q.push('owner='+encodeURIComponent(owner));if(type)q.push('type='+type);
+  const{ok,data}=await api('GET','/api/accounts'+(q.length?'?'+q.join('&'):''));
+  const b=$('acc-body');
+  if(!ok){b.innerHTML='<tr><td class="empty-td" colspan="6">Erreur de chargement.</td></tr>';return}
+  if(!data.accounts.length){b.innerHTML='<tr><td class="empty-td" colspan="6">Aucun compte correspondant.</td></tr>';return}
+  b.innerHTML=data.accounts.map(x=>`<tr>
+    <td class="td-main"><div style="display:flex;align-items:center;gap:10px">
+      <div class="av" style="width:30px;height:30px;background:${avColor(x.owner)};font-size:10px">${initials(x.owner)}</div>
+      ${x.owner}</div></td>
+    <td style="font-family:monospace;font-size:11px;color:var(--muted)">${x.accountNumber}</td>
+    <td><span class="badge ${x.type==='courant'?'b-cyan':'b-amber'}">${x.type}</span></td>
+    <td class="td-main td-num" style="color:var(--green)">${fmt(x.balance)}</td>
+    <td>${x.transactionCount}</td>
+    <td style="font-size:11px;color:var(--muted)">${new Date(x.createdAt).toLocaleDateString('fr-FR')}</td>
+  </tr>`).join('');
+}
+
+async function createAccount(){
+  const owner=$('c-owner').value.trim(),type=$('c-type').value,dep=parseFloat($('c-dep').value)||0;
+  if(!owner){toast('Le nom du titulaire est requis.','er');return}
+  const{ok,data}=await api('POST','/api/accounts',{owner,type,initialDeposit:dep});
+  showResp('r-create',data,ok);
+  if(ok){
+    toast('Compte ouvert pour '+data.account.owner);
+    $('c-owner').value='';$('c-dep').value='';
+    loadDash();
+  }else toast(data.error||'Erreur','er');
+}
+
+// ── Pills ─────────────────────────────────────────────────────
+async function loadPills(cid,currentSel,onPick){
+  const{ok,data}=await api('GET','/api/accounts');
+  const c=$(cid);
+  if(!ok||!data.accounts.length){
+    c.innerHTML='<div class="empty-state"><div class="empty-state-icon">🏦</div><div class="empty-state-msg">Aucun compte disponible — créez-en un d\'abord.</div></div>';
+    return;
+  }
+  c.innerHTML=data.accounts.map(a=>`
+    <div class="pill${currentSel===a.id?' sel':''}" id="pill-${cid}-${a.id}" onclick="pickPill('${cid}',this)">
+      <div class="av" style="width:36px;height:36px;background:${avColor(a.owner)};font-size:12px">${initials(a.owner)}</div>
+      <div>
+        <div class="pill-name">${a.owner}</div>
+        <div class="pill-num">${a.accountNumber}</div>
+        <div class="pill-bal" style="color:${a.balance>0?'var(--green)':'var(--muted)'}">${fmt(a.balance)}</div>
+      </div>
+    </div>`).join('');
+  c._accounts=data.accounts;
+  c._onPick=onPick;
+}
+
+function pickPill(cid,el){
+  const c=$(cid);
+  c.querySelectorAll('.pill').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+  const id=el.id.replace('pill-'+cid+'-','');
+  const acc=c._accounts.find(a=>a.id===id);
+  if(c._onPick)c._onPick(id,acc);
+}
+
+// ── Banner helper ─────────────────────────────────────────────
+function makeBanner(acc,balColor){
+  return`<div class="av" style="width:42px;height:42px;background:${avColor(acc.owner)};font-size:14px">${initials(acc.owner)}</div>
+  <div class="op-account-info">
+    <div class="op-account-name">${acc.owner}</div>
+    <div class="op-account-num">${acc.accountNumber} · <span class="badge ${acc.type==='courant'?'b-cyan':'b-amber'}">${acc.type}</span></div>
+    <div class="op-account-bal" style="color:${balColor}">${fmt(acc.balance)}</div>
+  </div>`;
+}
+
+// ── Deposit ───────────────────────────────────────────────────
+function pickDep(id,acc){
+  selDep=id;
+  $('dep-banner').innerHTML=makeBanner(acc,'var(--green)');
+  $('dep-form').className='op-card show';
+  $('r-dep').className='resp';
+}
+async function doDeposit(){
+  if(!selDep){toast('Sélectionnez un compte.','er');return}
+  const amount=parseFloat($('d-amt').value),description=$('d-dsc').value;
+  if(!amount||amount<=0){toast('Montant invalide.','er');return}
+  const{ok,data}=await api('POST',`/api/accounts/${selDep}/deposit`,{amount,description});
+  showResp('r-dep',data,ok);
+  if(ok){
+    toast(`+${fmt(amount)} crédité avec succès.`);
+    $('d-amt').value='';$('d-dsc').value='';
+    loadPills('dep-pills',selDep,pickDep);
+    loadDash();
+  }else toast(data.error||'Erreur','er');
+}
+
+// ── Withdraw ──────────────────────────────────────────────────
+function pickWdr(id,acc){
+  selWdr=id;
+  $('wdr-banner').innerHTML=makeBanner(acc,'var(--amber)');
+  $('wdr-form').className='op-card show';
+  $('r-wdr').className='resp';
+}
+async function doWithdraw(){
+  if(!selWdr){toast('Sélectionnez un compte.','er');return}
+  const amount=parseFloat($('w-amt').value),description=$('w-dsc').value;
+  if(!amount||amount<=0){toast('Montant invalide.','er');return}
+  const{ok,data}=await api('POST',`/api/accounts/${selWdr}/withdraw`,{amount,description});
+  showResp('r-wdr',data,ok);
+  if(ok){
+    toast(`-${fmt(amount)} débité avec succès.`);
+    $('w-amt').value='';$('w-dsc').value='';
+    loadPills('wdr-pills',selWdr,pickWdr);
+    loadDash();
+  }else toast(data.error||'Erreur','er');
+}
+
+// ── Transactions ──────────────────────────────────────────────
+function pickTx(id,acc){
+  selTx=id;
+  $('tx-title').textContent='Transactions — '+acc.owner;
+  $('tx-list').className='op-card show';
+  loadTx();
+}
+async function loadTx(){
+  if(!selTx)return;
+  const type=$('tx-filter').value;
+  const{ok,data}=await api('GET',`/api/accounts/${selTx}/transactions`+(type?'?type='+type:''));
+  const b=$('tx-body');
+  if(!ok){b.innerHTML='<tr><td class="empty-td" colspan="5">Erreur.</td></tr>';return}
+  if(!data.transactions.length){b.innerHTML='<tr><td class="empty-td" colspan="5">Aucune transaction enregistrée.</td></tr>';return}
+  b.innerHTML=data.transactions.map(t=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:9px">
+      <div class="tx-type-icon ${t.type}">
+        <svg viewBox="0 0 24 24">${t.type==='depot'?'<path d="M12 5v14M5 12l7 7 7-7"/>':'<path d="M12 19V5M5 12l7-7 7 7"/>'}</svg>
+      </div>
+      <span class="badge ${t.type==='depot'?'b-green':'b-red'}">${t.type==='depot'?'Dépôt':'Retrait'}</span>
+    </div></td>
+    <td class="td-main td-num" style="color:${t.type==='depot'?'var(--green)':'var(--red)'};font-weight:700">
+      ${t.type==='depot'?'+':'-'}${fmt(t.amount)}
+    </td>
+    <td class="td-num">${fmt(t.balanceAfter)}</td>
+    <td style="color:var(--muted);font-size:12px">${t.description||'—'}</td>
+    <td class="td-num" style="font-size:11px;white-space:nowrap">${fmtD(t.date)}</td>
+  </tr>`).join('');
+}
+
+// ── Init ──────────────────────────────────────────────────────
+checkStatus();
+loadDash();
+setInterval(checkStatus,30000);
+</script>
+</body>
+</html>
